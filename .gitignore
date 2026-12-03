@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables — NEVER commit real secrets
+.env
+**/.env
+!**/.env.example
+
+# Build output
+frontend/dist/
+frontend/.vite/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+ai-engine/venv/
+ai-engine/.venv/
+
+# Trained models and uploads
+ai-engine/trained_models/*.pkl
+ai-engine/trained_models/*.joblib
+backend/uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+*.swp
