@@ -1,0 +1,34 @@
+services:
+  # ── Express backend API ─────────────────────────────────────────
+  - type: web
+    name: gramvikas-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: MONGO_URI
+        sync: false          # set in dashboard (MongoDB Atlas URI)
+      - key: JWT_SECRET
+        generateValue: true   # auto-generated secure secret
+      - key: JWT_EXPIRE
+        value: 7d
+      - key: AI_ENGINE_URL
+        sync: false          # set after AI engine deploys
+      - key: NODE_ENV
+        value: production
+
+  # ── Python FastAPI AI engine ────────────────────────────────────
+  - type: web
+    name: gramvikas-ai-engine
+    env: python
+    rootDir: ai-engine
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: MONGO_URI
+        sync: false          # same MongoDB URI as the backend
+      - key: PYTHON_VERSION
+        value: 3.11.9
