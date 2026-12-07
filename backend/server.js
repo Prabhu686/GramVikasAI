@@ -10,7 +10,23 @@ connectDB()
 
 const app = express()
 
-app.use(cors({ origin: '*', credentials: true }))
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:4173',
+  process.env.FRONTEND_URL,
+].filter(Boolean)
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // allow requests with no origin (mobile apps, curl, Render health checks)
+    if (!origin) return callback(null, true)
+    if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true)
+    }
+    callback(new Error('CORS: origin not allowed'))
+  },
+  credentials: true,
+}))
 app.use(express.json({ limit: '10mb' }))
 app.use(morgan('dev'))
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 500 }))

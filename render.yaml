@@ -18,6 +18,8 @@ services:
         sync: false          # set after AI engine deploys
       - key: NODE_ENV
         value: production
+      - key: FRONTEND_URL
+        sync: false          # set to your Vercel URL e.g. https://gramvikas-ai.vercel.app
 
   # ── Python FastAPI AI engine ────────────────────────────────────
   - type: web
