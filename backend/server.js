@@ -62,19 +62,12 @@ app.post('/api/seed', async (req, res) => {
     return res.status(401).json({ success: false, message: 'Unauthorized' })
   }
   try {
-    // Run seed inline without disconnecting
-    const User = require('./models/User')
-    const existing = await User.countDocuments()
-    if (existing > 0) {
-      return res.json({ success: true, message: `Already seeded — ${existing} users exist. Clear DB first if you want to re-seed.` })
-    }
-    // spawn seed as child process so it can disconnect safely
     const { exec } = require('child_process')
-    exec('node utils/seed.js', { cwd: __dirname }, (err, stdout, stderr) => {
+    exec('node utils/seed.js', { cwd: __dirname, env: { ...process.env } }, (err, stdout, stderr) => {
       if (err) console.error('Seed error:', stderr)
       else console.log('Seed output:', stdout)
     })
-    res.json({ success: true, message: 'Seed started in background — check Render logs in 30 seconds' })
+    res.json({ success: true, message: 'Seed started — check Render logs in 60 seconds, then try logging in' })
   } catch (err) {
     res.status(500).json({ success: false, message: err.message })
   }
