@@ -54,6 +54,32 @@ app.use('/api/notifications', require('./routes/notifications'))
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date() }))
 
+// One-time seed endpoint — secured with SEED_SECRET env var
+// Remove this route after seeding in production
+app.post('/api/seed', async (req, res) => {
+  const secret = req.headers['x-seed-secret']
+  if (!secret || secret !== (process.env.SEED_SECRET || 'gramvikas-seed-2026')) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' })
+  }
+  try {
+    // Run seed inline without disconnecting
+    const User = require('./models/User')
+    const existing = await User.countDocuments()
+    if (existing > 0) {
+      return res.json({ success: true, message: `Already seeded — ${existing} users exist. Clear DB first if you want to re-seed.` })
+    }
+    // spawn seed as child process so it can disconnect safely
+    const { exec } = require('child_process')
+    exec('node utils/seed.js', { cwd: __dirname }, (err, stdout, stderr) => {
+      if (err) console.error('Seed error:', stderr)
+      else console.log('Seed output:', stdout)
+    })
+    res.json({ success: true, message: 'Seed started in background — check Render logs in 30 seconds' })
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message })
+  }
+})
+
 app.use(errorHandler)
 
 const PORT = process.env.PORT || 5000
