@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # GramVikas AI — Rural Manufacturing ERP Platform
 
 > **ISAI Innovex 2026 · Problem Statement CS-05 · Company: Kottravai**
@@ -148,3 +149,6 @@ Adding a new category requires zero code changes — create a cluster, add produ
 ---
 
 *ISAI Innovex 2026 | CS-05 | Kottravai | GramVikas AI*
+=======
+# GramVikasAI
+>>>>>>> 383b425831398c9792a70a3e028696331ce9277b
